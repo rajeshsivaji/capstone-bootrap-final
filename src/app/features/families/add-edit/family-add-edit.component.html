@@ -1,0 +1,180 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a routerLink="/families" class="text-decoration-none">Families</a>
+          </li>
+          <li class="breadcrumb-item active">{{ isEdit ? 'Edit Family' : 'Add Family' }}</li>
+        </ol>
+      </nav>
+      <h1 class="h3 mb-1">{{ isEdit ? 'Edit Family' : 'Add New Family' }}</h1>
+      <p class="text-muted mb-0">{{ isEdit ? 'Update family information' : 'Add a new family to the society' }}</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="loading && isEdit">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading family details...</p>
+  </div>
+
+  <!-- Form -->
+  <div class="row justify-content-center" *ngIf="!loading || !isEdit">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form (ngSubmit)="onSubmit()" #familyForm="ngForm">
+            <div class="row g-3">
+              <!-- Owner Name -->
+              <div class="col-md-6">
+                <label for="ownerName" class="form-label">
+                  Owner Name <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="ownerName" 
+                  [(ngModel)]="family.ownerName" 
+                  name="ownerName"
+                  [class.is-invalid]="errors.ownerName"
+                  placeholder="Enter owner name">
+                <div class="invalid-feedback" *ngIf="errors.ownerName">
+                  {{ errors.ownerName }}
+                </div>
+              </div>
+
+              <!-- Apartment Number -->
+              <div class="col-md-6">
+                <label for="apartmentNo" class="form-label">
+                  Apartment Number <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="apartmentNo" 
+                  [(ngModel)]="family.apartmentNo" 
+                  name="apartmentNo"
+                  [class.is-invalid]="errors.apartmentNo"
+                  placeholder="e.g., A101, B205">
+                <div class="invalid-feedback" *ngIf="errors.apartmentNo">
+                  {{ errors.apartmentNo }}
+                </div>
+              </div>
+
+              <!-- Email -->
+              <div class="col-md-6">
+                <label for="email" class="form-label">
+                  Email Address <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="email" 
+                  class="form-control" 
+                  id="email" 
+                  [(ngModel)]="family.email" 
+                  name="email"
+                  [class.is-invalid]="errors.email"
+                  placeholder="Enter email address">
+                <div class="invalid-feedback" *ngIf="errors.email">
+                  {{ errors.email }}
+                </div>
+              </div>
+
+              <!-- Phone -->
+              <div class="col-md-6">
+                <label for="phone" class="form-label">
+                  Phone Number <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="tel" 
+                  class="form-control" 
+                  id="phone" 
+                  [(ngModel)]="family.phone" 
+                  name="phone"
+                  [class.is-invalid]="errors.phone"
+                  placeholder="Enter 10-digit phone number">
+                <div class="invalid-feedback" *ngIf="errors.phone">
+                  {{ errors.phone }}
+                </div>
+              </div>
+
+              <!-- Monthly Due -->
+              <div class="col-md-6">
+                <label for="monthlyDue" class="form-label">
+                  Monthly Due (₹) <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="monthlyDue" 
+                  [(ngModel)]="family.monthlyDue" 
+                  name="monthlyDue"
+                  [class.is-invalid]="errors.monthlyDue"
+                  min="1"
+                  placeholder="Enter monthly due amount">
+                <div class="invalid-feedback" *ngIf="errors.monthlyDue">
+                  {{ errors.monthlyDue }}
+                </div>
+              </div>
+
+              <!-- Join Date -->
+              <div class="col-md-6" *ngIf="!isEdit">
+                <label for="joinDate" class="form-label">Join Date</label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  id="joinDate" 
+                  [(ngModel)]="family.joinDate" 
+                  name="joinDate">
+                <small class="form-text text-muted">Leave empty to use today's date</small>
+              </div>
+
+              <!-- Status -->
+              <div class="col-12">
+                <div class="form-check">
+                  <input 
+                    class="form-check-input" 
+                    type="checkbox" 
+                    id="isActive" 
+                    [(ngModel)]="family.isActive" 
+                    name="isActive">
+                  <label class="form-check-label" for="isActive">
+                    Active Family
+                  </label>
+                  <small class="form-text text-muted d-block">
+                    Inactive families won't receive payment reminders
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="d-flex gap-2 justify-content-end">
+                  <button 
+                    type="button" 
+                    class="btn btn-outline-secondary"
+                    (click)="cancel()">
+                    Cancel
+                  </button>
+                  <button 
+                    type="submit" 
+                    class="btn btn-primary"
+                    [disabled]="loading">
+                    <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                    {{ loading ? 'Saving...' : (isEdit ? 'Update Family' : 'Add Family') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

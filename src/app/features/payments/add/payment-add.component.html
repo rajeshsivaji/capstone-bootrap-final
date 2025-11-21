@@ -1,0 +1,198 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a routerLink="/payments" class="text-decoration-none">Payments</a>
+          </li>
+          <li class="breadcrumb-item active">Record Payment</li>
+        </ol>
+      </nav>
+      <h1 class="h3 mb-1">Record Payment</h1>
+      <p class="text-muted mb-0">Record a new maintenance payment</p>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form (ngSubmit)="onSubmit()" #paymentForm="ngForm">
+            <div class="row g-3">
+              <!-- Family Selection -->
+              <div class="col-md-6">
+                <label for="familyId" class="form-label">
+                  Family <span class="text-danger">*</span>
+                </label>
+                <select 
+                  class="form-select" 
+                  id="familyId" 
+                  [(ngModel)]="payment.familyId" 
+                  name="familyId"
+                  (change)="onFamilyChange()"
+                  [class.is-invalid]="errors.familyId">
+                  <option value="0">Select Family</option>
+                  <option *ngFor="let family of families" [value]="family.id">
+                    {{ family.ownerName }} - {{ family.apartmentNo }}
+                  </option>
+                </select>
+                <div class="invalid-feedback" *ngIf="errors.familyId">
+                  {{ errors.familyId }}
+                </div>
+              </div>
+
+              <!-- Due Month -->
+              <div class="col-md-6">
+                <label for="dueMonth" class="form-label">
+                  Due Month <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="month" 
+                  class="form-control" 
+                  id="dueMonth" 
+                  [(ngModel)]="payment.dueMonth" 
+                  name="dueMonth"
+                  (change)="calculateFine()"
+                  [class.is-invalid]="errors.dueMonth">
+                <div class="invalid-feedback" *ngIf="errors.dueMonth">
+                  {{ errors.dueMonth }}
+                </div>
+              </div>
+
+              <!-- Amount -->
+              <div class="col-md-6">
+                <label for="amount" class="form-label">
+                  Amount (₹) <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="amount" 
+                  [(ngModel)]="payment.amount" 
+                  name="amount"
+                  min="1"
+                  [class.is-invalid]="errors.amount"
+                  placeholder="Enter amount">
+                <div class="invalid-feedback" *ngIf="errors.amount">
+                  {{ errors.amount }}
+                </div>
+              </div>
+
+              <!-- Payment Date -->
+              <div class="col-md-6">
+                <label for="paymentDate" class="form-label">
+                  Payment Date <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  id="paymentDate" 
+                  [(ngModel)]="payment.paymentDate" 
+                  name="paymentDate"
+                  (change)="calculateFine()"
+                  [class.is-invalid]="errors.paymentDate">
+                <div class="invalid-feedback" *ngIf="errors.paymentDate">
+                  {{ errors.paymentDate }}
+                </div>
+              </div>
+
+              <!-- Fine (Auto-calculated) -->
+              <div class="col-md-6">
+                <label class="form-label">Fine (₹)</label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  [value]="payment.fine" 
+                  readonly>
+                <small class="form-text text-muted">
+                  ₹100 fine for payments after 10th of the month
+                </small>
+              </div>
+
+              <!-- Payment Method -->
+              <div class="col-md-6">
+                <label for="paymentMethod" class="form-label">Payment Method</label>
+                <select 
+                  class="form-select" 
+                  id="paymentMethod" 
+                  [(ngModel)]="payment.paymentMethod" 
+                  name="paymentMethod">
+                  <option value="Cash">Cash</option>
+                  <option value="Online">Online Transfer</option>
+                  <option value="Cheque">Cheque</option>
+                  <option value="UPI">UPI</option>
+                </select>
+              </div>
+
+              <!-- Status -->
+              <div class="col-md-6">
+                <label for="status" class="form-label">Status</label>
+                <select 
+                  class="form-select" 
+                  id="status" 
+                  [(ngModel)]="payment.status" 
+                  name="status">
+                  <option value="Paid">Paid</option>
+                  <option value="Pending">Pending</option>
+                </select>
+              </div>
+
+              <!-- Remarks -->
+              <div class="col-12">
+                <label for="remarks" class="form-label">Remarks</label>
+                <textarea 
+                  class="form-control" 
+                  id="remarks" 
+                  [(ngModel)]="payment.remarks" 
+                  name="remarks"
+                  rows="3"
+                  placeholder="Any additional notes..."></textarea>
+              </div>
+
+              <!-- Total Amount Display -->
+              <div class="col-12" *ngIf="payment.amount && payment.amount > 0">
+                <div class="alert alert-info">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong>Payment Summary:</strong>
+                      <div class="mt-1">
+                        Amount: ₹{{ (payment.amount || 0) | number }}<br>
+                        Fine: ₹{{ (payment.fine || 0) | number }}<br>
+                        <strong>Total: ₹{{ ((payment.amount || 0) + (payment.fine || 0)) | number }}</strong>
+                      </div>
+                    </div>
+                    <i class="bi bi-calculator fs-2 text-info"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="d-flex gap-2 justify-content-end">
+                  <button 
+                    type="button" 
+                    class="btn btn-outline-secondary"
+                    (click)="cancel()">
+                    Cancel
+                  </button>
+                  <button 
+                    type="submit" 
+                    class="btn btn-primary"
+                    [disabled]="loading">
+                    <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                    {{ loading ? 'Recording...' : 'Record Payment' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

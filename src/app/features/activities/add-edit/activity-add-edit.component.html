@@ -1,0 +1,217 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a routerLink="/activities" class="text-decoration-none">Activities</a>
+          </li>
+          <li class="breadcrumb-item active">{{ isEdit ? 'Edit Activity' : 'Add Activity' }}</li>
+        </ol>
+      </nav>
+      <h1 class="h3 mb-1">{{ isEdit ? 'Edit Activity' : 'Add New Activity' }}</h1>
+      <p class="text-muted mb-0">{{ isEdit ? 'Update activity information' : 'Create a new society activity' }}</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="loading && isEdit">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading activity details...</p>
+  </div>
+
+  <!-- Form -->
+  <div class="row justify-content-center" *ngIf="!loading || !isEdit">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form (ngSubmit)="onSubmit()" #activityForm="ngForm">
+            <div class="row g-3">
+              <!-- Title -->
+              <div class="col-12">
+                <label for="title" class="form-label">
+                  Activity Title <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="title" 
+                  [(ngModel)]="activity.title" 
+                  name="title"
+                  [class.is-invalid]="errors.title"
+                  placeholder="Enter activity title">
+                <div class="invalid-feedback" *ngIf="errors.title">
+                  {{ errors.title }}
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="col-12">
+                <label for="description" class="form-label">
+                  Description <span class="text-danger">*</span>
+                </label>
+                <textarea 
+                  class="form-control" 
+                  id="description" 
+                  [(ngModel)]="activity.description" 
+                  name="description"
+                  [class.is-invalid]="errors.description"
+                  rows="3"
+                  placeholder="Describe the activity..."></textarea>
+                <div class="invalid-feedback" *ngIf="errors.description">
+                  {{ errors.description }}
+                </div>
+              </div>
+
+              <!-- Category -->
+              <div class="col-md-6">
+                <label for="category" class="form-label">Category</label>
+                <select 
+                  class="form-select" 
+                  id="category" 
+                  [(ngModel)]="activity.category" 
+                  name="category">
+                  <option value="Event">Event</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Improvement">Improvement</option>
+                  <option value="Emergency">Emergency</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <!-- Status -->
+              <div class="col-md-6">
+                <label for="status" class="form-label">Status</label>
+                <select 
+                  class="form-select" 
+                  id="status" 
+                  [(ngModel)]="activity.status" 
+                  name="status">
+                  <option value="Planned">Planned</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+
+              <!-- Start Date -->
+              <div class="col-md-6">
+                <label for="startDate" class="form-label">
+                  Start Date <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  id="startDate" 
+                  [(ngModel)]="activity.startDate" 
+                  name="startDate"
+                  [class.is-invalid]="errors.startDate">
+                <div class="invalid-feedback" *ngIf="errors.startDate">
+                  {{ errors.startDate }}
+                </div>
+              </div>
+
+              <!-- End Date -->
+              <div class="col-md-6">
+                <label for="endDate" class="form-label">End Date</label>
+                <input 
+                  type="date" 
+                  class="form-control" 
+                  id="endDate" 
+                  [(ngModel)]="activity.endDate" 
+                  name="endDate"
+                  [class.is-invalid]="errors.endDate">
+                <div class="invalid-feedback" *ngIf="errors.endDate">
+                  {{ errors.endDate }}
+                </div>
+                <small class="form-text text-muted">Leave empty for single-day activities</small>
+              </div>
+
+              <!-- Estimated Cost -->
+              <div class="col-md-6">
+                <label for="estimatedCost" class="form-label">
+                  Estimated Cost (₹) <span class="text-danger">*</span>
+                </label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="estimatedCost" 
+                  [(ngModel)]="activity.estimatedCost" 
+                  name="estimatedCost"
+                  [class.is-invalid]="errors.estimatedCost"
+                  min="0"
+                  placeholder="Enter estimated cost">
+                <div class="invalid-feedback" *ngIf="errors.estimatedCost">
+                  {{ errors.estimatedCost }}
+                </div>
+              </div>
+
+              <!-- Actual Cost -->
+              <div class="col-md-6">
+                <label for="actualCost" class="form-label">Actual Cost (₹)</label>
+                <input 
+                  type="number" 
+                  class="form-control" 
+                  id="actualCost" 
+                  [(ngModel)]="activity.actualCost" 
+                  name="actualCost"
+                  [class.is-invalid]="errors.actualCost"
+                  min="0"
+                  placeholder="Enter actual cost (if known)">
+                <div class="invalid-feedback" *ngIf="errors.actualCost">
+                  {{ errors.actualCost }}
+                </div>
+                <small class="form-text text-muted">Leave empty if not yet determined</small>
+              </div>
+
+              <!-- Cost Comparison -->
+              <div class="col-12" *ngIf="activity.estimatedCost && activity.actualCost">
+                <div class="alert" 
+                     [class]="(activity.actualCost || 0) > (activity.estimatedCost || 0) ? 'alert-warning' : 'alert-success'">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong>Cost Analysis:</strong>
+                      <div class="mt-1">
+                        Estimated: ₹{{ activity.estimatedCost | number }}<br>
+                        Actual: ₹{{ activity.actualCost | number }}<br>
+                        <strong>
+                          {{ (activity.actualCost || 0) > (activity.estimatedCost || 0) ? 'Over' : 'Under' }} Budget: 
+                          ₹{{ Math.abs((activity.actualCost || 0) - (activity.estimatedCost || 0)) | number }}
+                        </strong>
+                      </div>
+                    </div>
+                    <i class="bi {{ (activity.actualCost || 0) > (activity.estimatedCost || 0) ? 'bi-exclamation-triangle' : 'bi-check-circle' }} fs-2"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="d-flex gap-2 justify-content-end">
+                  <button 
+                    type="button" 
+                    class="btn btn-outline-secondary"
+                    (click)="cancel()">
+                    Cancel
+                  </button>
+                  <button 
+                    type="submit" 
+                    class="btn btn-primary"
+                    [disabled]="loading">
+                    <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                    {{ loading ? 'Saving...' : (isEdit ? 'Update Activity' : 'Create Activity') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

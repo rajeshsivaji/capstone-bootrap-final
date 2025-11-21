@@ -1,0 +1,135 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h3 mb-1">Defaulter Report</h1>
+          <p class="text-muted mb-0">Families with frequent delayed payments</p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-primary" (click)="generateReport()" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            <i class="bi bi-arrow-clockwise me-2" *ngIf="!loading"></i>
+            Refresh
+          </button>
+          <button class="btn btn-success" (click)="exportReport()" [disabled]="loading || defaulters.length === 0">
+            <i class="bi bi-download me-2"></i>
+            Export CSV
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row mb-4" *ngIf="defaulters.length > 0">
+    <div class="col-md-4">
+      <div class="card border-0 bg-danger bg-opacity-10">
+        <div class="card-body text-center">
+          <i class="bi bi-people fs-1 text-danger mb-2"></i>
+          <h5 class="text-danger">Total Defaulters</h5>
+          <h3 class="text-danger">{{ defaulters.length }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 bg-warning bg-opacity-10">
+        <div class="card-body text-center">
+          <i class="bi bi-clock fs-1 text-warning mb-2"></i>
+          <h5 class="text-warning">Delayed Payments</h5>
+          <h3 class="text-warning">{{ getTotalDelayedPayments() }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-0 bg-info bg-opacity-10">
+        <div class="card-body text-center">
+          <i class="bi bi-cash fs-1 text-info mb-2"></i>
+          <h5 class="text-info">Total Fines</h5>
+          <h3 class="text-info">₹{{ getTotalFines() | number }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Generating defaulter report...</p>
+  </div>
+
+  <!-- Defaulters Table -->
+  <div class="card border-0 shadow-sm" *ngIf="!loading && defaulters.length > 0">
+    <div class="card-header bg-transparent">
+      <h5 class="card-title mb-0">Defaulter Details</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Rank</th>
+              <th>Family</th>
+              <th>Apartment</th>
+              <th>Delayed Payments</th>
+              <th>Total Fines</th>
+              <th>Last Payment</th>
+              <th>Risk Level</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let defaulter of defaulters; let i = index">
+              <td>
+                <span class="badge" 
+                      [class]="i < 3 ? 'bg-danger' : i < 6 ? 'bg-warning' : 'bg-secondary'">
+                  #{{ i + 1 }}
+                </span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <div class="bg-danger bg-opacity-10 rounded-circle p-2 me-2">
+                    <i class="bi bi-person-fill text-danger small"></i>
+                  </div>
+                  <span class="fw-medium">{{ defaulter.familyName }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="badge bg-secondary">{{ defaulter.apartmentNo }}</span>
+              </td>
+              <td>
+                <span class="badge bg-warning">{{ defaulter.delayedPayments }}</span>
+              </td>
+              <td class="fw-bold text-danger">₹{{ defaulter.totalFines | number }}</td>
+              <td>
+                <span *ngIf="defaulter.lastPaymentDate">
+                  {{ defaulter.lastPaymentDate | date:'dd MMM yyyy' }}
+                </span>
+                <span class="text-muted" *ngIf="!defaulter.lastPaymentDate">Never</span>
+              </td>
+              <td>
+                <span class="badge" 
+                      [class]="defaulter.delayedPayments >= 5 ? 'bg-danger' : 
+                               defaulter.delayedPayments >= 3 ? 'bg-warning' : 'bg-success'">
+                  {{ defaulter.delayedPayments >= 5 ? 'High' : 
+                     defaulter.delayedPayments >= 3 ? 'Medium' : 'Low' }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Defaulters State -->
+  <div class="text-center py-5" *ngIf="!loading && defaulters.length === 0">
+    <div class="mb-3">
+      <i class="bi bi-check-circle display-1 text-success"></i>
+    </div>
+    <h4 class="text-success">Excellent Payment Record!</h4>
+    <p class="text-muted">No families have delayed payments. All payments are made on time.</p>
+  </div>
+</div>

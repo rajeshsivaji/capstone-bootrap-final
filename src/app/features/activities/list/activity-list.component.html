@@ -1,0 +1,191 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h3 mb-1">Activity Management</h1>
+          <p class="text-muted mb-0">Track society activities and their costs</p>
+        </div>
+        <div *ngIf="canManage()">
+          <a routerLink="/activities/add" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>
+            Add Activity
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+      <label class="form-label">Status</label>
+      <select class="form-select" [(ngModel)]="selectedStatus">
+        <option value="">All Status</option>
+        <option value="Planned">Planned</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Completed">Completed</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <label class="form-label">Category</label>
+      <select class="form-select" [(ngModel)]="selectedCategory">
+        <option value="">All Categories</option>
+        <option value="Event">Event</option>
+        <option value="Maintenance">Maintenance</option>
+        <option value="Improvement">Improvement</option>
+        <option value="Emergency">Emergency</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="col-lg-6 mb-3">
+      <label class="form-label">Search</label>
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="bi bi-search"></i>
+        </span>
+        <input 
+          type="text" 
+          class="form-control" 
+          placeholder="Search by title or description..." 
+          [(ngModel)]="searchTerm">
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading activities...</p>
+  </div>
+
+  <!-- Activities Table -->
+  <div class="card border-0 shadow-sm" *ngIf="!loading">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Activity</th>
+              <th>Category</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>Estimated Cost</th>
+              <th>Actual Cost</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let activity of filteredActivities">
+              <td>
+                <div class="d-flex align-items-center">
+                  <div class="bg-primary bg-opacity-10 rounded-circle p-2 me-3">
+                    <i class="{{ getCategoryIcon(activity.category) }} text-primary"></i>
+                  </div>
+                  <div>
+                    <strong>{{ activity.title }}</strong>
+                    <br><small class="text-secondary">{{ activity.description }}</small>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge bg-dark text-white">{{ activity.category }}</span></td>
+              <td class="text-dark">{{ activity.startDate | date:'dd MMM yyyy' }}</td>
+              <td class="text-dark">{{ activity.endDate ? (activity.endDate | date:'dd MMM yyyy') : '-' }}</td>
+              <td class="fw-bold text-dark">₹{{ activity.estimatedCost | number }}</td>
+              <td>
+                <span *ngIf="activity.actualCost !== null" 
+                      class="fw-bold" 
+                      [class]="(activity.actualCost || 0) > activity.estimatedCost ? 'text-danger' : 'text-dark'">
+                  ₹{{ activity.actualCost | number }}
+                </span>
+                <span *ngIf="activity.actualCost === null" class="text-dark">-</span>
+                <div *ngIf="activity.actualCost && activity.actualCost > activity.estimatedCost">
+                  <small class="text-danger">
+                    <i class="bi bi-exclamation-triangle"></i> Over by ₹{{ ((activity.actualCost || 0) - activity.estimatedCost) | number }}
+                  </small>
+                </div>
+              </td>
+              <td>
+                <span class="badge" [class]="getStatusBadgeClass(activity.status)">
+                  {{ activity.status }}
+                </span>
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <a class="btn btn-sm btn-outline-primary" [routerLink]="['/activities/edit', activity.id]" title="Edit">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <button class="btn btn-sm btn-outline-danger" 
+                          (click)="deleteActivity(activity.id, activity.title)" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredActivities.length === 0">
+              <td colspan="8" class="text-center py-4 text-muted">
+                No activities found
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="text-center py-5" *ngIf="!loading && filteredActivities.length === 0">
+    <div class="mb-3">
+      <i class="bi bi-calendar-event display-1 text-muted"></i>
+    </div>
+    <h4 class="text-muted">No activities found</h4>
+    <p class="text-muted mb-4">
+      {{ searchTerm ? 'No activities match your search criteria.' : 'Start by adding the first activity.' }}
+    </p>
+    <a routerLink="/activities/add" class="btn btn-primary" *ngIf="canManage() && !searchTerm">
+      <i class="bi bi-plus-circle me-2"></i>
+      Add First Activity
+    </a>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row mt-4" *ngIf="!loading && filteredActivities.length > 0">
+    <div class="col-md-3">
+      <div class="card border-0 bg-warning bg-opacity-10">
+        <div class="card-body text-center">
+          <h5 class="text-warning">Planned</h5>
+          <h3 class="text-warning">{{ getActivityCountByStatus('Planned') }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 bg-primary bg-opacity-10">
+        <div class="card-body text-center">
+          <h5 class="text-primary">In Progress</h5>
+          <h3 class="text-primary">{{ getActivityCountByStatus('In Progress') }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 bg-success bg-opacity-10">
+        <div class="card-body text-center">
+          <h5 class="text-success">Completed</h5>
+          <h3 class="text-success">{{ getActivityCountByStatus('Completed') }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 bg-warning bg-opacity-10">
+        <div class="card-body text-center">
+          <h5 class="text-warning">Total Budget</h5>
+          <h3 class="text-warning">₹{{ getTotalEstimatedCost() | number }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

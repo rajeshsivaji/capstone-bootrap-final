@@ -1,0 +1,136 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a routerLink="/payments" class="text-decoration-none">Payments</a>
+          </li>
+          <li class="breadcrumb-item active">Edit Payment</li>
+        </ol>
+      </nav>
+      <h1 class="h3 mb-1">Edit Payment</h1>
+      <p class="text-muted mb-0">Update payment information</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="loading && !payment.id">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading payment details...</p>
+  </div>
+
+  <!-- Form -->
+  <div class="row justify-content-center" *ngIf="!loading || payment.id">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <form (ngSubmit)="onSubmit()" #paymentForm="ngForm">
+            <div class="row g-3">
+              <!-- Family (Read-only) -->
+              <div class="col-12">
+                <label class="form-label">Family</label>
+                <input type="text" class="form-control" 
+                       [value]="getFamilyName(payment.familyId!)" 
+                       readonly>
+              </div>
+
+              <!-- Due Month -->
+              <div class="col-md-6">
+                <label for="dueMonth" class="form-label">
+                  Due Month <span class="text-danger">*</span>
+                </label>
+                <input type="month" class="form-control" id="dueMonth" 
+                       [(ngModel)]="payment.dueMonth" name="dueMonth"
+                       [class.is-invalid]="errors.dueMonth">
+                <div class="invalid-feedback" *ngIf="errors.dueMonth">
+                  {{ errors.dueMonth }}
+                </div>
+              </div>
+
+              <!-- Amount -->
+              <div class="col-md-6">
+                <label for="amount" class="form-label">
+                  Amount (₹) <span class="text-danger">*</span>
+                </label>
+                <input type="number" class="form-control" id="amount" 
+                       [(ngModel)]="payment.amount" name="amount"
+                       [class.is-invalid]="errors.amount" min="1">
+                <div class="invalid-feedback" *ngIf="errors.amount">
+                  {{ errors.amount }}
+                </div>
+              </div>
+
+              <!-- Payment Date -->
+              <div class="col-md-6">
+                <label for="paymentDate" class="form-label">Payment Date</label>
+                <input type="date" class="form-control" id="paymentDate" 
+                       [(ngModel)]="payment.paymentDate" name="paymentDate"
+                       (change)="calculateFine()">
+              </div>
+
+              <!-- Fine -->
+              <div class="col-md-6">
+                <label for="fine" class="form-label">Fine (₹)</label>
+                <input type="number" class="form-control" id="fine" 
+                       [(ngModel)]="payment.fine" name="fine" min="0">
+                <small class="form-text text-muted">
+                  Automatically calculated for late payments
+                </small>
+              </div>
+
+              <!-- Status -->
+              <div class="col-md-6">
+                <label for="status" class="form-label">Status</label>
+                <select class="form-select" id="status" 
+                        [(ngModel)]="payment.status" name="status">
+                  <option value="Paid">Paid</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Overdue">Overdue</option>
+                </select>
+              </div>
+
+              <!-- Payment Method -->
+              <div class="col-md-6">
+                <label for="paymentMethod" class="form-label">Payment Method</label>
+                <select class="form-select" id="paymentMethod" 
+                        [(ngModel)]="payment.paymentMethod" name="paymentMethod">
+                  <option value="Cash">Cash</option>
+                  <option value="Online">Online</option>
+                  <option value="Cheque">Cheque</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                </select>
+              </div>
+
+              <!-- Remarks -->
+              <div class="col-12">
+                <label for="remarks" class="form-label">Remarks</label>
+                <textarea class="form-control" id="remarks" rows="3"
+                          [(ngModel)]="payment.remarks" name="remarks"
+                          placeholder="Enter any additional notes..."></textarea>
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="row mt-4">
+              <div class="col-12">
+                <div class="d-flex gap-2 justify-content-end">
+                  <button type="button" class="btn btn-outline-secondary" (click)="cancel()">
+                    Cancel
+                  </button>
+                  <button type="submit" class="btn btn-primary" [disabled]="loading">
+                    <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                    {{ loading ? 'Updating...' : 'Update Payment' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

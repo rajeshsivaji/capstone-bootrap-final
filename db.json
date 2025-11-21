@@ -1,0 +1,305 @@
+{
+  "families": [
+    {
+      "id": "1",
+      "ownerName": "Rajesh Sivaji",
+      "apartmentNo": "A101",
+      "email": "rajesh@example.com",
+      "phone": "9999999999",
+      "monthlyDue": 1500,
+      "joinDate": "2024-01-15",
+      "isActive": true
+    },
+    {
+      "id": "2",
+      "ownerName": "Priya Sharma",
+      "apartmentNo": "B205",
+      "email": "priya.sharma@example.com",
+      "phone": "9876543210",
+      "monthlyDue": 1500,
+      "joinDate": "2024-02-01",
+      "isActive": true
+    },
+    {
+      "id": "3",
+      "ownerName": "Amit Kumar",
+      "apartmentNo": "C302",
+      "email": "amit.kumar@example.com",
+      "phone": "9123456789",
+      "monthlyDue": 1800,
+      "joinDate": "2024-01-20",
+      "isActive": false
+    }
+  ],
+  "payments": [
+    {
+      "id": "1",
+      "familyId": 1,
+      "amount": 1500,
+      "fine": 0,
+      "paymentDate": "2024-12-05",
+      "dueMonth": "2024-12",
+      "status": "Paid",
+      "paymentMethod": "Online",
+      "remarks": "Paid on time"
+    },
+    {
+      "id": "2",
+      "familyId": 2,
+      "amount": 1500,
+      "fine": 100,
+      "paymentDate": "2024-12-15",
+      "dueMonth": "2024-12",
+      "status": "Paid",
+      "paymentMethod": "Cash",
+      "remarks": "Late payment - fine applied"
+    },
+    {
+      "id": "3",
+      "familyId": 3,
+      "amount": 1800,
+      "fine": 0,
+      "paymentDate": null,
+      "dueMonth": "2024-12",
+      "status": "Overdue",
+      "paymentMethod": null,
+      "remarks": null
+    },
+    {
+      "id": "4",
+      "familyId": 1,
+      "amount": 1500,
+      "fine": 0,
+      "paymentDate": null,
+      "dueMonth": "2025-01",
+      "status": "Pending",
+      "paymentMethod": null,
+      "remarks": null
+    },
+    {
+      "id": "5",
+      "familyId": 1,
+      "amount": 1500,
+      "fine": 0,
+      "paymentDate": "2024-11-08",
+      "dueMonth": "2024-11",
+      "status": "Paid",
+      "paymentMethod": "Online",
+      "remarks": "Paid on time"
+    },
+    {
+      "id": "6",
+      "familyId": 2,
+      "amount": 1500,
+      "fine": 100,
+      "paymentDate": "2024-11-18",
+      "dueMonth": "2024-11",
+      "status": "Paid",
+      "paymentMethod": "Cash",
+      "remarks": "Late payment"
+    },
+    {
+      "id": "7",
+      "familyId": 3,
+      "amount": 1800,
+      "fine": 100,
+      "paymentDate": "2024-11-25",
+      "dueMonth": "2024-11",
+      "status": "Paid",
+      "paymentMethod": "Cheque",
+      "remarks": "Late payment"
+    },
+    {
+      "id": "8",
+      "familyId": 2,
+      "amount": 1500,
+      "fine": 100,
+      "paymentDate": "2023-12-20",
+      "dueMonth": "2023-12",
+      "status": "Paid",
+      "paymentMethod": "Cash",
+      "remarks": "Late payment"
+    },
+    {
+      "id": "9",
+      "familyId": 1,
+      "amount": 1500,
+      "fine": 0,
+      "paymentDate": "2023-12-05",
+      "dueMonth": "2023-12",
+      "status": "Paid",
+      "paymentMethod": "Online",
+      "remarks": "Paid on time"
+    }
+  ],
+  "outward-payments": [
+    {
+      "id": "1",
+      "description": "Security Guard Salary - December 2024",
+      "amount": 15000,
+      "invoiceNumber": "INV-2024-001",
+      "vendorName": "Security Services Ltd",
+      "requestDate": "2024-12-01",
+      "requestedBy": 2,
+      "status": "Pending",
+      "category": "Salary"
+    },
+    {
+      "id": "2",
+      "description": "Elevator Maintenance",
+      "amount": 8500,
+      "invoiceNumber": "INV-2024-002",
+      "vendorName": "Elevator Tech Solutions",
+      "requestDate": "2024-12-02",
+      "requestedBy": 2,
+      "status": "Approved",
+      "checkerUserId": 3,
+      "checkerComments": "Approved for payment",
+      "approvalDate": "2024-12-03",
+      "category": "Maintenance"
+    },
+    {
+      "id": "3",
+      "description": "Water Tank Cleaning",
+      "amount": 3500,
+      "invoiceNumber": "INV-2024-003",
+      "vendorName": "Clean Water Services",
+      "requestDate": "2024-12-05",
+      "requestedBy": 2,
+      "status": "Rejected",
+      "checkerUserId": 3,
+      "checkerComments": "Invoice amount seems high, please get revised quote",
+      "approvalDate": "2024-12-06",
+      "category": "Maintenance"
+    },
+    {
+      "id": "4",
+      "description": "Electricity Bill - November 2024",
+      "amount": 12000,
+      "invoiceNumber": "EB-NOV-2024",
+      "vendorName": "State Electricity Board",
+      "requestDate": "2024-12-10",
+      "requestedBy": 2,
+      "status": "Paid",
+      "checkerUserId": 3,
+      "checkerComments": "Approved and paid",
+      "approvalDate": "2024-12-11",
+      "paymentDate": "2024-12-12",
+      "category": "Utilities"
+    }
+  ],
+  "activities": [
+    {
+      "id": "1",
+      "title": "Annual Society Meeting",
+      "description": "Annual general meeting to discuss society matters and budget",
+      "startDate": "2024-12-20",
+      "endDate": "2024-12-20",
+      "estimatedCost": 5000,
+      "actualCost": 4500,
+      "status": "Completed",
+      "category": "Event",
+      "createdBy": 1,
+      "createdDate": "2024-11-15"
+    },
+    {
+      "id": "2",
+      "title": "Diwali Celebration",
+      "description": "Community Diwali celebration with decorations and sweets",
+      "startDate": "2024-11-12",
+      "endDate": "2024-11-12",
+      "estimatedCost": 15000,
+      "actualCost": 16500,
+      "status": "Completed",
+      "category": "Event",
+      "createdBy": 1,
+      "createdDate": "2024-10-15"
+    },
+    {
+      "id": "3",
+      "title": "Playground Equipment Installation",
+      "description": "Installation of new playground equipment for children",
+      "startDate": "2025-01-15",
+      "endDate": "2025-01-25",
+      "estimatedCost": 75000,
+      "actualCost": null,
+      "status": "Planned",
+      "category": "Improvement",
+      "createdBy": 1,
+      "createdDate": "2024-12-01"
+    },
+    {
+      "id": "4",
+      "title": "Water Pump Repair",
+      "description": "Emergency repair of main water pump",
+      "startDate": "2024-12-18",
+      "endDate": "2024-12-19",
+      "estimatedCost": 8000,
+      "actualCost": null,
+      "status": "In Progress",
+      "category": "Emergency",
+      "createdBy": 2,
+      "createdDate": "2024-12-18"
+    },
+    {
+      "id": "5",
+      "title": "New Year Party",
+      "description": "Community New Year celebration party",
+      "startDate": "2024-12-31",
+      "endDate": "2024-12-31",
+      "estimatedCost": 20000,
+      "actualCost": null,
+      "status": "Planned",
+      "category": "Event",
+      "createdBy": 1,
+      "createdDate": "2024-12-10"
+    }
+  ],
+  "users": [
+    {
+      "id": "1",
+      "username": "admin",
+      "password": "admin",
+      "role": "Admin"
+    },
+    {
+      "id": "2",
+      "username": "maker",
+      "password": "maker123",
+      "role": "Maker"
+    },
+    {
+      "id": "3",
+      "username": "checker",
+      "password": "checker123",
+      "role": "Checker"
+    }
+  ],
+  "emailReminders": [
+    {
+      "id": "1",
+      "type": "payment_overdue",
+      "recipientEmail": "amit.kumar@example.com",
+      "recipientName": "Amit Kumar",
+      "subject": "Payment Overdue - December 2024",
+      "message": "Dear Amit Kumar, Your maintenance payment for December 2024 is overdue. Please make the payment immediately.",
+      "scheduledDate": "2024-12-20T09:00:00",
+      "status": "sent",
+      "createdAt": "2024-12-19T10:00:00",
+      "relatedId": "3",
+      "sentAt": "2025-11-20T04:03:59.248Z"
+    },
+    {
+      "id": "1763548812847",
+      "type": "custom",
+      "recipientEmail": "rjhr66@gmail.com",
+      "recipientName": "Rajesh Sivaji",
+      "subject": "dfdf",
+      "message": "please pay bill",
+      "scheduledDate": "2025-11-28T19:09",
+      "status": "sent",
+      "createdAt": "2025-11-19T10:40:12.847Z",
+      "sentAt": "2025-11-19T10:42:40.756Z"
+    }
+  ]
+}

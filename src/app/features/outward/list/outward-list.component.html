@@ -1,0 +1,220 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h3 mb-1">Outward Payments</h1>
+          <p class="text-muted mb-0">Manage expense requests and approvals</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a routerLink="/outward/approval" class="btn btn-outline-primary" *ngIf="canApprove()">
+            <i class="bi bi-check-circle me-2"></i>
+            Pending Approvals
+            <span class="badge bg-warning ms-2">{{ getPaymentCountByStatus('Pending') }}</span>
+          </a>
+          <a routerLink="/outward/add" class="btn btn-primary" *ngIf="canCreateRequest()">
+            <i class="bi bi-plus-circle me-2"></i>
+            New Request
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+      <label class="form-label">Status</label>
+      <select class="form-select" [(ngModel)]="selectedStatus">
+        <option value="">All Status</option>
+        <option value="Pending">Pending</option>
+        <option value="Approved">Approved</option>
+        <option value="Rejected">Rejected</option>
+        <option value="Paid">Paid</option>
+      </select>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <label class="form-label">Category</label>
+      <select class="form-select" [(ngModel)]="selectedCategory">
+        <option value="">All Categories</option>
+        <option value="Security">Security</option>
+        <option value="Maintenance">Maintenance</option>
+        <option value="Utilities">Utilities</option>
+        <option value="Salary">Salary</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="col-lg-6 mb-3">
+      <label class="form-label">Search</label>
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="bi bi-search"></i>
+        </span>
+        <input 
+          type="text" 
+          class="form-control" 
+          placeholder="Search by description or vendor..." 
+          [(ngModel)]="searchTerm">
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading outward payments...</p>
+  </div>
+
+  <!-- Payments Table -->
+  <div class="card border-0 shadow-sm" *ngIf="!loading">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Description</th>
+              <th>Vendor</th>
+              <th>Amount</th>
+              <th>Category</th>
+              <th>Requested By</th>
+              <th>Request Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let payment of filteredPayments">
+              <td>
+                <div>
+                  <div class="fw-medium text-dark">{{ payment.description }}</div>
+                  <small class="text-secondary">Invoice: {{ payment.invoiceNumber }}</small>
+                </div>
+              </td>
+              <td class="text-dark">{{ payment.vendorName }}</td>
+              <td class="fw-bold text-dark">₹{{ payment.amount | number }}</td>
+              <td>
+                <span class="badge bg-dark text-white">{{ payment.category }}</span>
+              </td>
+              <td class="text-dark">{{ getUserName(payment.requestedBy) }}</td>
+              <td class="text-dark">{{ payment.requestDate | date:'dd MMM yyyy' }}</td>
+              <td>
+                <span class="badge" [class]="getStatusBadgeClass(payment.status)">
+                  {{ payment.status }}
+                </span>
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" 
+                          [attr.data-bs-target]="'#detailModal' + payment.id" title="View Details">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <a class="btn btn-sm btn-outline-primary" *ngIf="canApprove() && payment.status === 'Pending'" 
+                     [routerLink]="['/outward/approval', payment.id]" title="Review">
+                    <i class="bi bi-check-circle"></i>
+                  </a>
+                  <button class="btn btn-sm btn-outline-danger" *ngIf="canCreateRequest() && payment.status === 'Pending'" 
+                          (click)="deletePayment(payment.id, payment.description)" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="text-center py-5" *ngIf="!loading && filteredPayments.length === 0">
+    <div class="mb-3">
+      <i class="bi bi-receipt display-1 text-muted"></i>
+    </div>
+    <h4 class="text-muted">No outward payments found</h4>
+    <p class="text-muted mb-4">No payments match your current filters.</p>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row mt-4" *ngIf="!loading && filteredPayments.length > 0">
+    <div class="col-md-3">
+      <div class="card border-0 bg-warning bg-opacity-10">
+        <div class="card-body text-center">
+          <h5 class="text-warning">Pending</h5>
+          <h3 class="text-warning">{{ getPaymentCountByStatus('Pending') }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 bg-success bg-opacity-10">
+        <div class="card-body text-center">
+          <h5 class="text-success">Approved</h5>
+          <h3 class="text-success">{{ getPaymentCountByStatus('Approved') }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 bg-primary bg-opacity-10">
+        <div class="card-body text-center">
+          <h5 class="text-primary">Paid</h5>
+          <h3 class="text-primary">{{ getPaymentCountByStatus('Paid') }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 bg-primary bg-opacity-10">
+        <div class="card-body text-center">
+          <h5 class="text-primary">Total Amount</h5>
+          <h3 class="text-primary">₹{{ getTotalAmount() | number }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail Modals -->
+<div *ngFor="let payment of filteredPayments" class="modal fade" [id]="'detailModal' + payment.id">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Payment Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <strong>Description:</strong> {{ payment.description }}
+          </div>
+          <div class="col-6">
+            <strong>Vendor:</strong> {{ payment.vendorName }}
+          </div>
+          <div class="col-6">
+            <strong>Amount:</strong> ₹{{ payment.amount | number }}
+          </div>
+          <div class="col-6">
+            <strong>Invoice:</strong> {{ payment.invoiceNumber }}
+          </div>
+          <div class="col-6">
+            <strong>Category:</strong> {{ payment.category }}
+          </div>
+          <div class="col-6">
+            <strong>Requested By:</strong> {{ getUserName(payment.requestedBy) }}
+          </div>
+          <div class="col-6">
+            <strong>Request Date:</strong> {{ payment.requestDate | date:'dd MMM yyyy' }}
+          </div>
+          <div class="col-12" *ngIf="payment.checkerUserId">
+            <strong>Reviewed By:</strong> {{ getUserName(payment.checkerUserId) }}
+            <br>
+            <strong>Review Date:</strong> {{ payment.approvalDate | date:'dd MMM yyyy' }}
+          </div>
+          <div class="col-12" *ngIf="payment.checkerComments">
+            <strong>Comments:</strong> {{ payment.checkerComments }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

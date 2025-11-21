@@ -1,0 +1,145 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="h3 mb-1">Inward Payments Report</h1>
+          <p class="text-muted mb-0">Monthly maintenance payment collection report</p>
+        </div>
+        <button class="btn btn-success" (click)="exportReport()" [disabled]="loading || reports.length === 0">
+          <i class="bi bi-download me-2"></i>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="row mb-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label">Start Month</label>
+              <input type="month" class="form-control" [(ngModel)]="startDate">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">End Month</label>
+              <input type="month" class="form-control" [(ngModel)]="endDate">
+            </div>
+            <div class="col-md-4">
+              <button class="btn btn-primary w-100" (click)="generateReport()" [disabled]="loading">
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                {{ loading ? 'Generating...' : 'Generate Report' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row mb-4" *ngIf="reports.length > 0">
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card border-0 bg-success bg-opacity-10">
+        <div class="card-body text-center">
+          <i class="bi bi-cash-coin fs-1 text-success mb-2"></i>
+          <h5 class="text-success">Total Collected</h5>
+          <h3 class="text-success">₹{{ getTotalCollected() | number }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card border-0 bg-warning bg-opacity-10">
+        <div class="card-body text-center">
+          <i class="bi bi-exclamation-triangle fs-1 text-warning mb-2"></i>
+          <h5 class="text-warning">Total Fines</h5>
+          <h3 class="text-warning">₹{{ getTotalFines() | number }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card border-0 bg-primary bg-opacity-10">
+        <div class="card-body text-center">
+          <i class="bi bi-check-circle fs-1 text-primary mb-2"></i>
+          <h5 class="text-primary">Payments Made</h5>
+          <h3 class="text-primary">{{ getTotalPaid() }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 mb-3">
+      <div class="card border-0 bg-danger bg-opacity-10">
+        <div class="card-body text-center">
+          <i class="bi bi-clock fs-1 text-danger mb-2"></i>
+          <h5 class="text-danger">Overdue</h5>
+          <h3 class="text-danger">{{ getTotalOverdue() }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Table -->
+  <div class="card border-0 shadow-sm" *ngIf="reports.length > 0">
+    <div class="card-header bg-transparent">
+      <h5 class="card-title mb-0">Monthly Breakdown</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Month</th>
+              <th>Total Collected</th>
+              <th>Fines</th>
+              <th>Paid</th>
+              <th>Pending</th>
+              <th>Overdue</th>
+              <th>Collection Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let report of reports">
+              <td class="fw-medium">{{ report.month | date:'MMM yyyy' }}</td>
+              <td class="fw-bold text-success">₹{{ report.totalCollected | number }}</td>
+              <td class="text-warning">₹{{ report.totalFines | number }}</td>
+              <td>
+                <span class="badge bg-primary">{{ report.paidCount }}</span>
+              </td>
+              <td>
+                <span class="badge bg-warning">{{ report.pendingCount }}</span>
+              </td>
+              <td>
+                <span class="badge bg-danger">{{ report.overdueCount }}</span>
+              </td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <div class="progress flex-grow-1 me-2" style="height: 8px;">
+                    <div 
+                      class="progress-bar bg-success" 
+                      [style.width.%]="(report.paidCount / (report.paidCount + report.pendingCount + report.overdueCount)) * 100">
+                    </div>
+                  </div>
+                  <small class="text-muted">
+                    {{ ((report.paidCount / (report.paidCount + report.pendingCount + report.overdueCount)) * 100) | number:'1.0-1' }}%
+                  </small>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="text-center py-5" *ngIf="!loading && reports.length === 0">
+    <div class="mb-3">
+      <i class="bi bi-graph-up display-1 text-muted"></i>
+    </div>
+    <h4 class="text-muted">No data found</h4>
+    <p class="text-muted">No payment data available for the selected date range.</p>
+  </div>
+</div>

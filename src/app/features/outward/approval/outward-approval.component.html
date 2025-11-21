@@ -1,0 +1,166 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a routerLink="/outward" class="text-decoration-none">Outward Payments</a>
+          </li>
+          <li class="breadcrumb-item active">Pending Approvals</li>
+        </ol>
+      </nav>
+      <h1 class="h3 mb-1">Pending Approvals</h1>
+      <p class="text-muted mb-0">Review and approve/reject outward payment requests</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="text-center py-5" *ngIf="loading">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2 text-muted">Loading pending approvals...</p>
+  </div>
+
+  <div class="row" *ngIf="!loading">
+    <!-- Pending Payments List -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent">
+          <h5 class="card-title mb-0">
+            Pending Requests 
+            <span class="badge bg-warning ms-2">{{ pendingPayments.length }}</span>
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="list-group list-group-flush" *ngIf="pendingPayments.length > 0">
+            <div 
+              class="list-group-item list-group-item-action" 
+              *ngFor="let payment of pendingPayments"
+              [class.active]="selectedPayment?.id === payment.id"
+              (click)="selectPayment(payment)">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="flex-grow-1">
+                  <h6 class="mb-1">{{ payment.description }}</h6>
+                  <p class="mb-1 text-muted small">{{ payment.vendorName }}</p>
+                  <small class="text-muted">
+                    Requested by {{ getUserName(payment.requestedBy) }} on 
+                    {{ payment.requestDate | date:'dd MMM yyyy' }}
+                  </small>
+                </div>
+                <div class="text-end">
+                  <span class="fw-bold">₹{{ payment.amount | number }}</span>
+                  <br>
+                  <span class="badge bg-secondary small">{{ payment.category }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Empty State -->
+          <div class="text-center py-5" *ngIf="pendingPayments.length === 0">
+            <i class="bi bi-check-circle display-4 text-success"></i>
+            <h5 class="mt-3 text-muted">All caught up!</h5>
+            <p class="text-muted">No pending approvals at the moment.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Details & Approval -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm" *ngIf="selectedPayment">
+        <div class="card-header bg-transparent">
+          <h5 class="card-title mb-0">Review Payment Request</h5>
+        </div>
+        <div class="card-body">
+          <!-- Payment Details -->
+          <div class="row g-3 mb-4">
+            <div class="col-12">
+              <h6 class="text-primary">{{ selectedPayment.description }}</h6>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Vendor</small>
+              <div class="fw-medium">{{ selectedPayment.vendorName }}</div>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Amount</small>
+              <div class="fw-bold fs-5 text-success">₹{{ selectedPayment.amount | number }}</div>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Invoice Number</small>
+              <div class="fw-medium">{{ selectedPayment.invoiceNumber }}</div>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Category</small>
+              <div>
+                <span class="badge bg-secondary">{{ selectedPayment.category }}</span>
+              </div>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Requested By</small>
+              <div class="fw-medium">{{ getUserName(selectedPayment.requestedBy) }}</div>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Request Date</small>
+              <div class="fw-medium">{{ selectedPayment.requestDate | date:'dd MMM yyyy' }}</div>
+            </div>
+          </div>
+
+          <!-- Comments -->
+          <div class="mb-4">
+            <label for="comments" class="form-label">Comments</label>
+            <textarea 
+              class="form-control" 
+              id="comments" 
+              [(ngModel)]="comments"
+              rows="3"
+              placeholder="Add your review comments..."></textarea>
+            <small class="form-text text-muted">
+              Comments are required for rejection
+            </small>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="d-flex gap-2">
+            <button 
+              type="button" 
+              class="btn btn-success flex-fill"
+              (click)="approvePayment()"
+              [disabled]="processing">
+              <span *ngIf="processing" class="spinner-border spinner-border-sm me-2"></span>
+              <i class="bi bi-check-circle me-2" *ngIf="!processing"></i>
+              {{ processing ? 'Approving...' : 'Approve' }}
+            </button>
+            <button 
+              type="button" 
+              class="btn btn-danger flex-fill"
+              (click)="rejectPayment()"
+              [disabled]="processing || !comments.trim()">
+              <span *ngIf="processing" class="spinner-border spinner-border-sm me-2"></span>
+              <i class="bi bi-x-circle me-2" *ngIf="!processing"></i>
+              {{ processing ? 'Rejecting...' : 'Reject' }}
+            </button>
+          </div>
+          
+          <button 
+            type="button" 
+            class="btn btn-outline-secondary w-100 mt-2"
+            (click)="cancel()">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- No Selection State -->
+      <div class="card border-0 shadow-sm" *ngIf="!selectedPayment && pendingPayments.length > 0">
+        <div class="card-body text-center py-5">
+          <i class="bi bi-arrow-left display-4 text-muted"></i>
+          <h5 class="mt-3 text-muted">Select a payment request</h5>
+          <p class="text-muted">Choose a payment from the list to review and approve/reject.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
